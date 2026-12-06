@@ -1,0 +1,69 @@
+# Bitcoin regtest + 3 LND nodes (Alice, Bob, Carol) สำหรับทดลอง Lightning Network
+# ทุกอย่างอยู่ใน container ไม่มี volume -> `./scripts/reset.sh` ลบทิ้งแล้วเริ่มใหม่ได้ทันที
+name: ln-demo
+
+x-lnd: &lnd
+  image: lightninglabs/lnd:${LND_VERSION:-v0.18.5-beta}
+  restart: "no"
+  depends_on:
+    - bitcoind
+  # entrypoint = flag ที่ทุก node ใช้ร่วมกัน, command (ด้านล่าง) = flag เฉพาะของแต่ละ node
+  entrypoint:
+    - lnd
+    - --noseedbackup                 # สร้าง wallet อัตโนมัติ ไม่ต้อง unlock (ใช้เพื่อการทดลองเท่านั้น)
+    - --bitcoin.active
+    - --bitcoin.regtest
+    - --bitcoin.node=bitcoind
+    - --bitcoind.rpchost=bitcoind:18443
+    - --bitcoind.rpcuser=demo
+    - --bitcoind.rpcpass=demo
+    - --bitcoind.zmqpubrawblock=tcp://bitcoind:28332
+    - --bitcoind.zmqpubrawtx=tcp://bitcoind:28333
+    - --listen=0.0.0.0:9735
+    - --rpclisten=0.0.0.0:10009
+    - --restlisten=0.0.0.0:8080
+    - --debuglevel=info
+    - --accept-keysend
+    - --allow-circular-route
+    - --trickledelay=1000            # กระจาย gossip เร็วขึ้น (ค่าเริ่มต้น 90 วินาที)
+    - --maxpendingchannels=10
+
+services:
+  bitcoind:
+    image: bitcoin/bitcoin:${BITCOIN_VERSION:-28.1}
+    restart: "no"
+    command:
+      - -regtest=1
+      - -server=1
+      - -txindex=1
+      - -printtoconsole=1
+      - -rpcuser=demo
+      - -rpcpassword=demo
+      - -rpcbind=0.0.0.0
+      - -rpcallowip=0.0.0.0/0
+      - -zmqpubrawblock=tcp://0.0.0.0:28332
+      - -zmqpubrawtx=tcp://0.0.0.0:28333
+      - -fallbackfee=0.0002
+    ports:
+      - "18443:18443"
+
+  alice:
+    <<: *lnd
+    hostname: alice
+    command: [--alias=alice, --color=#e91e63, --externalip=alice, --tlsextradomain=alice]
+    ports:
+      - "10001:10009"
+
+  bob:
+    <<: *lnd
+    hostname: bob
+    command: [--alias=bob, --color=#2196f3, --externalip=bob, --tlsextradomain=bob]
+    ports:
+      - "10002:10009"
+
+  carol:
+    <<: *lnd
+    hostname: carol
+    command: [--alias=carol, --color=#4caf50, --externalip=carol, --tlsextradomain=carol]
+    ports:
+      - "10003:10009"

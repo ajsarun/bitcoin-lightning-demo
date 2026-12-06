@@ -1,0 +1,4 @@
+# script ต้องเป็น LF เสมอ แม้ clone บน Windows (CRLF ทำให้ bash รันไม่ได้)
+*.sh  text eol=lf
+*.yml text eol=lf
+*.json text eol=lf
