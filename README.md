@@ -24,8 +24,8 @@
 2. รอให้ codespace สร้างเสร็จ (ครั้งแรกประมาณ 2–3 นาที — ระบบจะติดตั้ง Docker และดึง image ของ bitcoind/LND ให้อัตโนมัติ)
 3. เปิด Terminal แล้วรัน `./scripts/01-setup.sh` ได้ทันที จากนั้นทำตาม [ลำดับการสาธิต](#ลำดับการสาธิตที่แนะนำ)
 
-ตั้งค่าอยู่ใน [`.devcontainer/devcontainer.json`](.devcontainer/devcontainer.json): ใช้ Docker-in-Docker
-และ Python 3.12 เครื่องขนาด 2 core / 4 GB ก็พอ — อย่าลืม **Stop codespace** เมื่อเลิกใช้เพื่อไม่ให้เสียโควต้า
+ตั้งค่าอยู่ใน [`.devcontainer/devcontainer.json`](.devcontainer/devcontainer.json): ใช้ Ubuntu 24.04 + Docker-in-Docker
+และ Python 3 เครื่องขนาด 2 core / 4 GB ก็พอ — อย่าลืม **Stop codespace** เมื่อเลิกใช้เพื่อไม่ให้เสียโควต้า
 
 ## สิ่งที่ต้องมี (กรณีรันบนเครื่องตัวเอง)
 
